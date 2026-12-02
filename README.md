@@ -39,7 +39,7 @@ On the joining machine, substitute the host's address:
 ./bin/netris-rematch -c HOST_ADDRESS -name Bob
 ```
 
-Use **normal Rematch mode** when both players run Netris Rematch. The host runs the match, and both players receive the same game state. The next-piece preview is available to both players. Either player may pause; both must release their own pause to continue. After game over, both press **N** for a rematch.
+Use **normal Rematch mode** when both players run Netris Rematch. The host runs the match, and both players receive the same game state. The next-piece preview is available to both players. Either player may pause; both must release their own pause to continue. After game over, press **N** to request a rematch. Your opponent sees the request on their game-over screen and can press **N** to start the next round.
 
 The default port is **TCP 9284**. Use `-p PORT` on both machines to change it, or join `HOST_ADDRESS:PORT`. For a test on one computer, open two terminals and join `127.0.0.1`. LAN play works directly; internet play needs a reachable host port or a private VPN. Connections use plain TCP, with no account, relay, or matchmaking service.
 

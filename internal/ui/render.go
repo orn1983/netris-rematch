@@ -382,7 +382,7 @@ func (a *App) drawPlay() {
 		a.rule(max(0, (w-70)/2), h-2, 70)
 	}
 	a.put(max(0, (w-70)/2), h-1, "←→/JL move ↑/K rotate SPACE drop P pause G guide T theme ? help Q quit", a.palette.dim, a.palette.bg, false)
-	title, body := "", ""
+	title, notice, body := "", "", ""
 	switch {
 	case a.disconnected:
 		title = "DISCONNECTED"
@@ -402,12 +402,16 @@ func (a *App) drawPlay() {
 			if m.Winner == a.state.Player {
 				title = "YOU WIN"
 			}
-			body = "N: ready for rematch"
-			if m.Legacy {
+			switch {
+			case m.Legacy:
 				body = "N reconnects"
-			}
-			if p.Ready {
+			case p.Ready:
 				body = "Waiting for rival…"
+			case m.Players[1-a.state.Player].Ready:
+				notice = "Opponent is ready"
+				body = "N: accept rematch"
+			default:
+				body = "N: request rematch"
 			}
 		}
 	case m.Paused():
@@ -423,6 +427,9 @@ func (a *App) drawPlay() {
 		y := l.top + 1 + 10*l.ch
 		a.fill(x, y-2, bw, 5, a.palette.surface)
 		a.put(x+max(0, (bw-runewidth.StringWidth(title))/2), y-1, title, a.palette.mint, a.palette.surface, true)
+		if notice != "" {
+			a.put(x+(bw-runewidth.StringWidth(notice))/2, y, notice, a.palette.bright, a.palette.surface, true)
+		}
 		a.put(x+max(0, (bw-runewidth.StringWidth(body))/2), y+1, body, a.palette.bright, a.palette.surface, false)
 	}
 }
