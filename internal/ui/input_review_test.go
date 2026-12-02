@@ -68,3 +68,64 @@ func TestLegacyGuestSeesConnectionStatusInCompactLayout(t *testing.T) {
 		t.Fatalf("connection error not visible in compact layout:\n%s", output)
 	}
 }
+
+func TestHostAddressEditsAtCursor(t *testing.T) {
+	a, screen := testApp(t, 80, 24, false)
+	a.address = "ts:9284"
+	a.handle(keyEvent(tcell.KeyRune, '3'))
+	a.draw()
+	endX, endY, _ := screen.GetCursor()
+	a.handle(keyEvent(tcell.KeyLeft, 0))
+	a.draw()
+	if x, y, visible := screen.GetCursor(); x != endX-1 || y != endY || !visible {
+		t.Fatalf("left arrow did not move the visible cursor, got (%d, %d), visible=%v", x, y, visible)
+	}
+
+	for _, key := range []tcell.Key{tcell.KeyHome, tcell.KeyLeft, tcell.KeyBackspace2, tcell.KeyRight} {
+		a.handle(keyEvent(key, 0))
+	}
+	a.handle(keyEvent(tcell.KeyRune, 'e'))
+	if a.address != "tes:9284" {
+		t.Fatalf("typing should insert before the cursor, got %q", a.address)
+	}
+	a.handle(keyEvent(tcell.KeyDelete, 0))
+	a.handle(keyEvent(tcell.KeyBackspace2, 0))
+	if a.address != "t:9284" {
+		t.Fatalf("delete and backspace should edit around the cursor, got %q", a.address)
+	}
+	a.handle(tcell.NewEventPaste(true))
+	for _, r := range "s.local" {
+		a.handle(keyEvent(tcell.KeyRune, r))
+	}
+	a.handle(tcell.NewEventPaste(false))
+	for _, key := range []tcell.Key{tcell.KeyEnd, tcell.KeyRight, tcell.KeyDelete} {
+		a.handle(keyEvent(key, 0))
+	}
+	if a.address != "ts.local:9284" || a.addressCursor != len(a.address) {
+		t.Fatalf("paste or end-of-field operation changed the address unexpectedly, got %q", a.address)
+	}
+}
+
+func TestHostAddressScrollsToCursor(t *testing.T) {
+	a, screen := testApp(t, 80, 24, false)
+	start := "abc."
+	end := "ts.net:9284"
+	a.address = start + strings.Repeat("em", 18) + "." + end
+	a.handle(keyEvent(tcell.KeyRune, '3'))
+	a.draw()
+	endX, _, _ := screen.GetCursor()
+	if output := textScreen(screen); !strings.Contains(output, end) || strings.Contains(output, start) {
+		t.Fatal("the end of the address should be visible on focus")
+	}
+	a.handle(keyEvent(tcell.KeyHome, 0))
+	a.draw()
+	homeX, _, visible := screen.GetCursor()
+	if output := textScreen(screen); !visible || homeX >= endX || !strings.Contains(output, start) || strings.Contains(output, end) {
+		t.Fatal("the beginning of the address should be visible after Home")
+	}
+	a.handle(keyEvent(tcell.KeyEnd, 0))
+	a.draw()
+	if x, _, visible := screen.GetCursor(); x != endX || !visible || !strings.Contains(textScreen(screen), end) {
+		t.Fatal("the end of the address should be visible after End")
+	}
+}

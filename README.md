@@ -129,7 +129,7 @@ Preferences are stored in the platform's user configuration directory: `~/Librar
 | Esc | Close a panel, cancel editing, or return to the lobby |
 | Q / Ctrl+C | Quit |
 
-In the address field, type or paste the host address, **Ctrl+U** clears it, **Enter** connects, and **Esc** stops editing. Letter shortcuts remain ordinary text while editing. If T is remapped to a gameplay action, F2 still opens themes.
+In the address field, use **← / →** to move the cursor and **Home / End** to jump to either end. Typing or pasting inserts text at the cursor. **Backspace** and **Delete** remove characters, **Ctrl+U** clears the field, **Enter** connects, and **Esc** stops editing. Letter shortcuts remain ordinary text while editing. If T is remapped to a gameplay action, F2 still opens themes.
 
 The original `-k` remapping supports a prefix of nine bindings: left, rotate, right, drop, down, spy, pause, faster, redraw. `^` prefixes a control character. The default is `-k 'jkl mspf^l'`. Arrow keys remain available; duplicate mappings are rejected. Key repeat follows the terminal's repeat rate.
 

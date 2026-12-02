@@ -258,16 +258,12 @@ func (a *App) drawMenu() {
 		back = a.palette.grid
 	}
 	a.fill(x+2, top+16, 32, 1, back)
-	addr := a.address
-	rr := []rune(addr)
-	if len(rr) > 29 {
-		addr = "…" + string(rr[len(rr)-29:])
-	}
+	addr, cursorColumn := a.addressView(30)
 	a.put(x+3, top+16, addr, a.palette.bright, back, false)
 	a.hits = append(a.hits, hit{x + 2, top + 16, 32, 1, "join"})
 	if a.editing {
-		a.put(x+2, top+17, "Enter connect · Ctrl+U clear", a.palette.mint, a.palette.bg, false)
-		a.screen.ShowCursor(x+3+min(29, len([]rune(addr))), top+16)
+		a.put(x+2, top+17, "← → edit · Enter connect · Ctrl+U clear", a.palette.mint, a.palette.bg, false)
+		a.screen.ShowCursor(x+3+cursorColumn, top+16)
 	} else if a.joining {
 		a.put(x+2, top+17, "Connecting… Esc cancels", a.palette.mint, a.palette.bg, false)
 	} else {
@@ -301,6 +297,22 @@ func (a *App) drawMenu() {
 	a.rule(x, h-2, 70)
 	a.put(x, h-1, "↑↓ choose  Enter play  G guide  T theme  V protocol  Q quit", a.palette.dim, a.palette.bg, false)
 }
+
+// addressView keeps the insertion point within the visible field.
+func (a *App) addressView(width int) (string, int) {
+	if !a.editing {
+		return runewidth.Truncate(a.address, width, "…"), 0
+	}
+	address := []rune(a.address)
+	a.addressStart = min(a.addressStart, a.addressCursor)
+	column := runewidth.StringWidth(string(address[a.addressStart:a.addressCursor]))
+	for column > width {
+		column -= runewidth.RuneWidth(address[a.addressStart])
+		a.addressStart++
+	}
+	return runewidth.Truncate(string(address[a.addressStart:]), width, ""), column
+}
+
 func (a *App) drawPlay() {
 	w, h := a.screen.Size()
 	l := a.layout()

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/gdamore/tcell/v2"
 
@@ -66,6 +67,7 @@ type App struct {
 	generation                                            int
 	joining, disconnected, spy, help, editing, autoPaused bool
 	address, message                                      string
+	addressCursor, addressStart                           int
 	selected                                              int
 	frame                                                 int
 	bindings                                              map[key]game.Action
@@ -164,6 +166,7 @@ func (a *App) leave() {
 	}
 	a.solo = nil
 	a.joining = false
+	a.editing = false
 	a.disconnected = false
 	a.help = false
 	a.autoPaused = false
@@ -211,7 +214,6 @@ func (a *App) join() {
 	a.lastWasHost = false
 	a.joining = true
 	a.message = "Connecting…"
-	a.editing = false
 	generation := a.generation
 	address := netplay.Address(strings.TrimSpace(a.address), a.opt.Port)
 	legacyMode, legacyOptions, name := a.opt.Compat, a.legacyOptions(), a.opt.Name
@@ -351,7 +353,7 @@ func (a *App) handle(ev tcell.Event) {
 	case *tcell.EventKey:
 		if a.pasting {
 			if a.scene == "menu" && a.editing && !a.themeOpen && e.Key() == tcell.KeyRune {
-				a.appendAddressRune(e.Rune())
+				a.insertAddressRune(e.Rune())
 			}
 			return
 		}
@@ -431,9 +433,19 @@ func (a *App) handle(ev tcell.Event) {
 		}
 	}
 }
-func (a *App) appendAddressRune(r rune) {
-	if r >= 32 && r < 127 && len(a.address) < 180 {
-		a.address += string(r)
+func (a *App) insertAddressRune(r rune) {
+	if r < 32 || r >= 127 || len(a.address) >= 180 {
+		return
+	}
+	address := []rune(a.address)
+	a.address = string(address[:a.addressCursor]) + string(r) + string(address[a.addressCursor:])
+	a.addressCursor++
+}
+
+func (a *App) deleteAddressRune(index int) {
+	address := []rune(a.address)
+	if index >= 0 && index < len(address) {
+		a.address = string(address[:index]) + string(address[index+1:])
 	}
 }
 
@@ -445,15 +457,26 @@ func (a *App) menuKey(e *tcell.EventKey) {
 			a.editing = false
 		case tcell.KeyEnter:
 			a.join()
+		case tcell.KeyLeft:
+			a.addressCursor = max(0, a.addressCursor-1)
+		case tcell.KeyRight:
+			a.addressCursor = min(utf8.RuneCountInString(a.address), a.addressCursor+1)
+		case tcell.KeyHome, tcell.KeyCtrlA:
+			a.addressCursor = 0
+		case tcell.KeyEnd, tcell.KeyCtrlE:
+			a.addressCursor = utf8.RuneCountInString(a.address)
 		case tcell.KeyBackspace, tcell.KeyBackspace2:
-			rr := []rune(a.address)
-			if len(rr) > 0 {
-				a.address = string(rr[:len(rr)-1])
+			if a.addressCursor > 0 {
+				a.addressCursor--
+				a.deleteAddressRune(a.addressCursor)
 			}
+		case tcell.KeyDelete:
+			a.deleteAddressRune(a.addressCursor)
 		case tcell.KeyCtrlU:
 			a.address = ""
+			a.addressCursor, a.addressStart = 0, 0
 		case tcell.KeyRune:
-			a.appendAddressRune(r)
+			a.insertAddressRune(r)
 		}
 		return
 	}
@@ -484,8 +507,7 @@ func (a *App) menuKey(e *tcell.EventKey) {
 		case '2', 'h':
 			a.host()
 		case '3', 'c':
-			a.editing = true
-			a.selected = 2
+			a.activate("join")
 		case 'd':
 			a.opt.DropMode = !a.opt.DropMode
 		case 'a':
@@ -513,9 +535,11 @@ func (a *App) activate(id string) {
 	case "host":
 		a.host()
 	case "join":
-		if !a.joining {
+		if !a.joining && !a.editing {
 			a.editing = true
 			a.selected = 2
+			a.addressCursor = utf8.RuneCountInString(a.address)
+			a.addressStart = 0
 		}
 	case "connect":
 		a.join()
