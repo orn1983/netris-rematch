@@ -233,7 +233,6 @@ func (a *App) drawMenu() {
 	w, h := a.screen.Size()
 	x := (w - 70) / 2
 	top := max(1, (h-24)/2+1)
-	a.put(x+2, top, "N E T W O R K E D   B L O C K S", a.palette.mint, a.palette.bg, true)
 	if a.opt.ASCII {
 		a.put(x+2, top+2, "NETRIS REMATCH", a.palette.bright, a.palette.bg, true)
 	} else {

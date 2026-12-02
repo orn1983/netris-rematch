@@ -69,7 +69,7 @@ func run() error {
 	screen.EnableMouse(tcell.MouseButtonEvents)
 	screen.EnablePaste()
 	screen.HideCursor()
-	screen.SetTitle("Netris Rematch · networked blocks")
+	screen.SetTitle("Netris Rematch")
 	app, err := ui.New(screen, opt)
 	if err != nil {
 		return err
