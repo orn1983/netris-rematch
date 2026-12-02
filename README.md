@@ -1,38 +1,29 @@
 # Netris Rematch
 
-**Classic rivalry. A new terminal.**
+Netris Rematch is a terminal game written in Go and based on Mark H. Weaver’s Netris 0.52. Play solo, challenge another Rematch player over TCP, or host or join a match with an original Netris client. The game keeps the original rotations, drop-and-slide controls, and garbage rules. Choose from six themes and use the floor guide to line up pieces. Solo and standard multiplayer also offer a next-piece preview and an optional landing ghost.
 
-Netris Rematch is a Go terminal remake of Mark H. Weaver's Netris 0.52. Play a quiet solo run, challenge another Rematch player, or connect to someone running original Netris. It keeps the original shapes, rotations, drop-and-slide handling, and garbage-row battles, with a clearer interface and a choice of terminal rendering themes.
-
-![Netris Rematch in the default Beveled glass theme](docs/screenshots/gameplay.png)
+![Netris Rematch title screen with solo, host, join, and appearance controls](docs/screenshots/lobby.png)
 
 ## Start playing
 
-Install **Go 1.25 or later**, then build and launch the game from the project directory.
+With **Go 1.25 or later** and Make installed, clone the repository and build the game from source.
 
 ```sh
-cd ~/netris-rematch
+git clone https://github.com/orn1983/netris-rematch.git
+cd netris-rematch
 make build
 ./bin/netris-rematch
 ```
 
 `make build` creates the executable locally in `bin/`. Git ignores that directory. `make run` builds and launches the game, and `make clean` removes the generated executable.
 
-To install into `~/.local/bin`:
+Choose **Solo run**, **Host a match**, or **Join a friend** with the arrow keys and **Enter**, or press **1**, **2**, or **3**. Mouse selection works in compatible terminals.
 
-```sh
-make install
-netris-rematch
-```
-
-Ensure `~/.local/bin` is on your `PATH`. Choose another destination with `make install PREFIX=/usr/local` or `make install BINDIR=/your/bin`. `DESTDIR` supports staged package installations. Run `make uninstall` with the same destination settings to remove the installed executable; your saved preferences are kept.
-
-
-Choose **Solo run**, **Host a match**, or **Join a friend** with the arrow keys and Enter. The shortcuts are **1**, **2**, and **3**. Mouse selection also works in compatible terminals.
+`make install` builds and installs the game in `~/.local/bin`. If that directory is on your `PATH`, launch it with `netris-rematch`. To choose a different location, use `make install PREFIX=/usr/local` or `make install BINDIR=/your/bin`. For staged packages, set `DESTDIR`. `make uninstall` removes the installed executable with the same destination settings and keeps your saved preferences.
 
 The minimum terminal size is **74 columns × 24 rows**. At **104 × 48** or larger, the board expands to more detailed tiles. If the terminal becomes too small, play pauses until it fits again. A UTF-8 terminal with truecolor gives the best result; `-ascii` and `-C` provide simpler display options.
 
-![Lobby with solo, host, join, theme, guide, and protocol controls](docs/screenshots/lobby.png)
+![Solo game in the default Beveled Glass theme, with next-piece preview and floor guide](docs/screenshots/gameplay.png)
 
 ## Play another Rematch player
 
@@ -148,7 +139,9 @@ Fit the seven shapes into complete horizontal rows. A blocked next-piece spawn e
 
 In a two-player game, clearing **2 / 3 / 4** rows sends **1 / 2 / 4** junk rows. A single clear sends none. Each junk batch shares one empty column and immediately raises the board and active piece. The last surviving player wins.
 
-A hard drop does **not** lock immediately: you may slide or rotate until a gravity step fails. A failed soft drop does not lock either. With `-D`, a dropped piece automatically drops again after sliding off a ledge.
+After a hard drop, you can slide or rotate the piece until a gravity step fails and locks it. A failed soft drop leaves locking to gravity.
+
+**Cliff drop** is off by default, as it was in original Netris. When you slide a dropped piece off a ledge, it falls at normal gravity speed. Enable cliff drop with **D** in the lobby or `-D` on the command line to make the piece drop immediately to the next surface.
 
 Solo has no score or automatic speed increases. F shortens the step interval by 20% for the rest of the run; a new run resets the pace. A practical minimum interval of 1/120 second is enforced. There is no seven-bag, hold piece, wall kick, or combo bonus.
 
